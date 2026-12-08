@@ -1,13 +1,16 @@
 // @vitest-environment node
 import { createHash } from "node:crypto";
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { gunzipSync } from "node:zlib";
+import { create } from "tar";
 import { describe, expect, it } from "vitest";
 import {
   archivedPackageJson, checkPlugin, gzipPluginArchive, stableModuleLabel, writePluginArchive,
 } from "./index.ts";
+import { pluginPackagePaths, verifyArchiveEntries } from "./archive.ts";
+import { readPluginProject } from "./project.ts";
 
 const GUIDE = ["Purpose", "Enablement and permissions", "Usage", "Settings", "Disable behavior", "Troubleshooting"]
   .map((heading) => `## ${heading}\n\nSynthetic text.\n`).join("\n");
@@ -118,6 +121,30 @@ describe("plugin archives", () => {
     await expect(writePluginArchive(root, join(root, "bounded.tgz"))).resolves.toBeDefined();
     writeFileSync(entrypoint, Buffer.alloc(limit + 1, " "));
     await expect(writePluginArchive(root, join(root, "bounded.tgz"))).rejects.toThrow("expanded size limits");
+  });
+
+  it("rejects unexpected, duplicate, missing, linked, and truncated archive contents", async () => {
+    const { root } = fixture();
+    const { manifest } = readPluginProject(root);
+    const paths = pluginPackagePaths(manifest);
+    const file = join(root, "candidate.tgz");
+    const verify = async (entries: string[]) => {
+      await create({ cwd: root, file, gzip: true, portable: true }, entries);
+      await verifyArchiveEntries(file, manifest);
+    };
+    await expect(verify(paths)).resolves.toBeUndefined();
+    await expect(verify([...paths, "src/index.ts"])).rejects.toThrow("unsafe entry: src/index.ts");
+    await expect(verify([...paths, "guide.md"])).rejects.toThrow("unsafe entry: guide.md");
+    await expect(verify(paths.filter((path) => path !== "guide.md"))).rejects.toThrow("missing guide.md");
+
+    await verify(paths);
+    const complete = gunzipSync(readFileSync(file));
+    writeFileSync(file, gzipPluginArchive(complete.subarray(0, 600)));
+    await expect(verifyArchiveEntries(file, manifest)).rejects.toThrow();
+
+    rmSync(join(root, "guide.md"));
+    symlinkSync("plugin.json", join(root, "guide.md"));
+    await expect(verify(paths)).rejects.toThrow("unsafe entry: guide.md");
   });
 });
 
