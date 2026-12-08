@@ -1,6 +1,6 @@
 {
   "name": "@denote/plugin-sdk",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "The SDK for building Denote plugins.",
   "license": "MIT",
@@ -59,7 +59,7 @@
   "peerDependencies": {
     "acorn": "^8.19.0",
     "pako": "3.0.3",
-    "tar": "^7.5.23",
+    "tar": "^8.1.5",
     "vite": "^8.3.8"
   },
   "peerDependenciesMeta": {
@@ -81,7 +81,7 @@
     "acorn": "^8.19.0",
     "jsdom": "^31.0.1",
     "pako": "3.0.3",
-    "tar": "^7.5.23",
+    "tar": "^8.1.5",
     "typescript": "^7.0.2",
     "vite": "8.3.8",
     "vitest": "^5.1.0"

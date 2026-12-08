@@ -10,7 +10,7 @@ export const PLUGIN_DEV_DEPENDENCIES: Readonly<Record<string, string>> = {
   acorn: "^8.19.0",
   jsdom: "^31.0.1",
   pako: "3.0.3",
-  tar: "^7.5.23",
+  tar: "^8.1.5",
   tsx: "^4.23.15",
   typescript: "^7.0.2",
   vite: "8.3.8",

@@ -131,7 +131,7 @@ export async function verifyArchiveEntries(path: string, manifest: PluginManifes
   await list({
     file: path,
     strict: true,
-    onReadEntry(entry) {
+    onEntry(entry) {
       if (entry.type !== "File" || !expected.has(entry.path) || seen.has(entry.path)) {
         failure ??= new Error(`Plugin archive has an unexpected, duplicate, or unsafe entry: ${entry.path}`);
       }
@@ -141,7 +141,6 @@ export async function verifyArchiveEntries(path: string, manifest: PluginManifes
         (executables.has(entry.path) && entry.size > MAX_PLUGIN_ENTRYPOINT_BYTES)) {
         failure ??= new Error("Plugin archive exceeds expanded size limits.");
       }
-      entry.resume();
     },
   });
   if (failure) throw failure;
