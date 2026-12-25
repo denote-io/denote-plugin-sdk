@@ -201,8 +201,10 @@ function ciWorkflow(options: RepositoryFileOptions): string {
 
 on:
   pull_request:
+    paths-ignore: ['**/*.md']
   push:
     branches: [main]
+    paths-ignore: ['**/*.md']
   workflow_dispatch:
 
 concurrency:
