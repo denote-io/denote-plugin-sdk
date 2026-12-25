@@ -50,7 +50,8 @@ var PLUGIN_CAPABILITIES = [
 	"notifications",
 	"process",
 	"secure-storage",
-	"sync"
+	"sync",
+	"assistant"
 ];
 var PLUGIN_GUIDE_SECTIONS = [
 	"purpose",
@@ -569,7 +570,8 @@ function nullableNotice(value) {
 var SENSITIVE_TOOL_FEATURES = [
 	"speech",
 	"credential-store",
-	"sync"
+	"sync",
+	"assistant"
 ];
 function isPluginSensitiveToolRegistration(value) {
 	if (!value || typeof value !== "object" || Array.isArray(value)) return false;
@@ -687,7 +689,7 @@ function validatePluginManifest(value) {
 	const hasClocks = Array.isArray(value.permissions) && value.permissions.some((permission) => isRecord$6(permission) && permission.capability === "clocks");
 	if (hasClocks && !hasNotificationPermission) errors.push("clocks permission requires notifications permission.");
 	if (hasClocks && Array.isArray(value.permissions) && value.permissions.some((permission) => isRecord$6(permission) && CLOCK_CONTENT_CAPABILITIES.some((capability) => capability === permission.capability))) errors.push("clocks cannot share a worker with content-based capabilities.");
-	if (Array.isArray(value.permissions) && value.permissions.some((permission) => isRecord$6(permission) && SENSITIVE_TOOL_FEATURES.some((feature) => feature === permission.capability)) && value.permissions.length !== 1) errors.push("Sensitive tools require one isolated speech, credential-store, or sync permission.");
+	if (Array.isArray(value.permissions) && value.permissions.some((permission) => isRecord$6(permission) && SENSITIVE_TOOL_FEATURES.some((feature) => feature === permission.capability)) && value.permissions.length !== 1) errors.push("Sensitive tools require one isolated speech, credential-store, sync, or assistant permission.");
 	if (value.legal !== void 0) {
 		if (!Array.isArray(value.legal) || value.legal.length === 0) errors.push("legal must be a non-empty array.");
 		else {

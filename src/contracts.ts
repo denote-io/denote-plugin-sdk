@@ -56,6 +56,7 @@ export const PLUGIN_CAPABILITIES = [
   "process",
   "secure-storage",
   "sync",
+  "assistant",
 ] as const;
 
 export type PluginCapability = (typeof PLUGIN_CAPABILITIES)[number];
