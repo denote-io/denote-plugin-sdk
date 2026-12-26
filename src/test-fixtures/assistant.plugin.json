@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "denote.ai-assistant",
+  "name": "AI assistant",
+  "version": "0.1.0",
+  "description": "Synthetic assistant manifest for validation tests.",
+  "publisher": {
+    "name": "Denote",
+    "url": "https://github.com/mbianchidev/denote"
+  },
+  "license": "MIT",
+  "repository": "https://github.com/mbianchidev/denote",
+  "icon": "icon.svg",
+  "category": "productivity",
+  "compatibility": {
+    "apiVersion": 1,
+    "minimumDenoteVersion": "0.11.0",
+    "maximumDenoteVersion": "2.0.0"
+  },
+  "permissions": [
+    {
+      "capability": "assistant"
+    }
+  ],
+  "entrypoint": "dist/index.js",
+  "documentation": "guide.md"
+}

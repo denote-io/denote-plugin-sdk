@@ -222,7 +222,7 @@ export function validatePluginManifest(
       value.permissions.some((permission) => isRecord(permission) &&
         SENSITIVE_TOOL_FEATURES.some((feature) => feature === permission.capability)) &&
       value.permissions.length !== 1) {
-    errors.push("Sensitive tools require one isolated speech, credential-store, or sync permission.");
+    errors.push("Sensitive tools require one isolated speech, credential-store, sync, or assistant permission.");
   }
   if (value.legal !== undefined) {
     if (!Array.isArray(value.legal) || value.legal.length === 0) {
