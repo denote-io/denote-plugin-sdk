@@ -27,6 +27,7 @@ export const PLUGIN_CAPABILITIES = [
   "structured-viewer",
   "kanban-board",
   "task-list",
+  "text-sorter",
   "text-styling",
   "note-comments",
   "presentation",
@@ -2139,6 +2140,7 @@ export interface PluginCapabilities {
   structuredViewer?: PluginStructuredViewerCapability;
   kanbanBoard?: PluginKanbanBoardCapability;
   taskList?: PluginTaskListCapability;
+  textSorter?: import("./textSorter").PluginTextSorterCapability;
   noteGraph?: PluginNoteGraphCapability;
   calendar?: PluginCalendarCapability;
   reminders?: PluginReminderCapability;
