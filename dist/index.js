@@ -22,6 +22,7 @@ var PLUGIN_CAPABILITIES = [
 	"structured-viewer",
 	"kanban-board",
 	"task-list",
+	"text-sorter",
 	"text-styling",
 	"note-comments",
 	"presentation",
@@ -245,13 +246,13 @@ var MAX_PLUGIN_REMINDER_RECURRENCE_INTERVAL = 999;
 var SAFE_TEXT$4 = /^[^\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]*$/u;
 var REMINDER_LOCAL_DATE_TIME = /^(?!0000)(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/u;
 function isPluginReminderRegistration(value) {
-	return isRecord$7(value) && safeSingleLine$3(value.id, 160) && safeSingleLine$3(value.title, 160) && positiveInteger$3(value.defaultSnoozeMinutes) && value.defaultSnoozeMinutes <= 1440;
+	return isRecord$8(value) && safeSingleLine$3(value.id, 160) && safeSingleLine$3(value.title, 160) && positiveInteger$3(value.defaultSnoozeMinutes) && value.defaultSnoozeMinutes <= 1440;
 }
 function isPluginReminderTargetsRequest(value) {
-	return isRecord$7(value) && (value.document === null || isRecord$7(value.document) && safePath$3(value.document.path) && safeSingleLine$3(value.document.title, 200) && typeof value.document.source === "string" && stringBytes$4(value.document.source) <= 262144);
+	return isRecord$8(value) && (value.document === null || isRecord$8(value.document) && safePath$3(value.document.path) && safeSingleLine$3(value.document.title, 200) && typeof value.document.source === "string" && stringBytes$5(value.document.source) <= 262144);
 }
 function isPluginReminderTargetsModel(value) {
-	if (!isRecord$7(value) || !Array.isArray(value.targets) || value.targets.length === 0 || value.targets.length > 512 || typeof value.truncated !== "boolean" || !isNotices(value.notices)) return false;
+	if (!isRecord$8(value) || !Array.isArray(value.targets) || value.targets.length === 0 || value.targets.length > 512 || typeof value.truncated !== "boolean" || !isNotices(value.notices)) return false;
 	const ids = /* @__PURE__ */ new Set();
 	return value.targets.every((target) => {
 		if (!isPluginReminderTarget(target) || ids.has(target.id)) return false;
@@ -260,13 +261,13 @@ function isPluginReminderTargetsModel(value) {
 	});
 }
 function isPluginReminderQuery(value) {
-	return isRecord$7(value) && isWorkspaceId(value.workspaceId) && isTimestamp(value.now);
+	return isRecord$8(value) && isWorkspaceId(value.workspaceId) && isTimestamp(value.now);
 }
 function isPluginReminderMutationRequest(value) {
-	return isRecord$7(value) && isWorkspaceId(value.workspaceId) && isTimestamp(value.now) && isPluginReminderMutation(value.mutation);
+	return isRecord$8(value) && isWorkspaceId(value.workspaceId) && isTimestamp(value.now) && isPluginReminderMutation(value.mutation);
 }
 function isPluginReminderModel(value) {
-	if (!isRecord$7(value) || !Array.isArray(value.reminders) || value.reminders.length > 128 || typeof value.truncated !== "boolean" || !isNotices(value.notices)) return false;
+	if (!isRecord$8(value) || !Array.isArray(value.reminders) || value.reminders.length > 128 || typeof value.truncated !== "boolean" || !isNotices(value.notices)) return false;
 	const ids = /* @__PURE__ */ new Set();
 	return value.reminders.every((reminder) => {
 		if (!isPluginReminderRecord(reminder) || ids.has(reminder.id)) return false;
@@ -307,7 +308,7 @@ function truncateUtf8(value, maxBytes) {
 	return result;
 }
 function isPluginReminderMutation(value) {
-	if (!isRecord$7(value) || !safeId$1(value.id)) return false;
+	if (!isRecord$8(value) || !safeId$1(value.id)) return false;
 	switch (value.type) {
 		case "create": return safeDisplayText$4(value.title, 512) && isPluginReminderTarget(value.target) && isPluginReminderSchedule(value.schedule) && isNullableRecurrence(value.recurrence) && isTimestamp(value.createdAt);
 		case "update": return safeDisplayText$4(value.title, 512) && isPluginReminderTarget(value.target) && isPluginReminderSchedule(value.schedule) && isNullableRecurrence(value.recurrence) && isTimestamp(value.updatedAt);
@@ -324,7 +325,7 @@ function isPluginReminderMutation(value) {
 	}
 }
 function isPluginReminderRecord(value) {
-	if (!isRecord$7(value) || !safeId$1(value.id) || !safeDisplayText$4(value.title, 512) || !isPluginReminderLink(value.target) || !isPluginReminderSchedule(value.schedule) || !isNullableRecurrence(value.recurrence) || !isTimestamp(value.dueAt) || !isNullableTimestamp(value.snoozedUntil) || value.snoozeTimeZone !== null && !isReminderTimeZone(value.snoozeTimeZone) || value.snoozedUntil === null !== (value.snoozeTimeZone === null) || ![
+	if (!isRecord$8(value) || !safeId$1(value.id) || !safeDisplayText$4(value.title, 512) || !isPluginReminderLink(value.target) || !isPluginReminderSchedule(value.schedule) || !isNullableRecurrence(value.recurrence) || !isTimestamp(value.dueAt) || !isNullableTimestamp(value.snoozedUntil) || value.snoozeTimeZone !== null && !isReminderTimeZone(value.snoozeTimeZone) || value.snoozedUntil === null !== (value.snoozeTimeZone === null) || ![
 		"scheduled",
 		"delivering",
 		"notified",
@@ -343,10 +344,10 @@ function isPluginReminderRecord(value) {
 	return false;
 }
 function isPluginReminderTarget(value) {
-	return isRecord$7(value) && safeId$1(value.id) && isPluginReminderLink(value) && safeDisplayText$4(value.label, 800);
+	return isRecord$8(value) && safeId$1(value.id) && isPluginReminderLink(value) && safeDisplayText$4(value.label, 800);
 }
 function isPluginReminderLink(value) {
-	if (!isRecord$7(value)) return false;
+	if (!isRecord$8(value)) return false;
 	if (value.kind === "standalone") return value.path === null && value.noteTitle === null && value.line === null;
 	if (![
 		"note",
@@ -356,7 +357,7 @@ function isPluginReminderLink(value) {
 	return value.kind === "note" ? value.line === null : positiveInteger$3(value.line);
 }
 function isPluginReminderRecurrence(value) {
-	return isRecord$7(value) && positiveInteger$3(value.interval) && value.interval <= 999 && [
+	return isRecord$8(value) && positiveInteger$3(value.interval) && value.interval <= 999 && [
 		"minute",
 		"hour",
 		"day",
@@ -369,7 +370,7 @@ function isNullableRecurrence(value) {
 	return value === null || isPluginReminderRecurrence(value);
 }
 function isPluginReminderSchedule(value) {
-	if (!isRecord$7(value) || !isReminderTimeZone(value.timeZone)) return false;
+	if (!isRecord$8(value) || !isReminderTimeZone(value.timeZone)) return false;
 	if (value.kind === "wall-clock") return isReminderLocalDateTime(value.localDateTime);
 	return value.kind === "instant" && isTimestamp(value.dueAt);
 }
@@ -389,7 +390,7 @@ function safeSingleLine$3(value, maxLength) {
 	return typeof value === "string" && value.trim().length > 0 && value.length <= maxLength && !value.includes("\n") && !value.includes("\r") && SAFE_TEXT$4.test(value);
 }
 function safeDisplayText$4(value, maxBytes) {
-	return typeof value === "string" && value.trim().length > 0 && stringBytes$4(value) <= maxBytes && SAFE_TEXT$4.test(value);
+	return typeof value === "string" && value.trim().length > 0 && stringBytes$5(value) <= maxBytes && SAFE_TEXT$4.test(value);
 }
 function isTimestamp(value) {
 	return typeof value === "number" && Number.isSafeInteger(value) && value >= 0 && value <= 864e13;
@@ -403,10 +404,10 @@ function positiveInteger$3(value) {
 function nonNegativeInteger$3(value) {
 	return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
 }
-function stringBytes$4(value) {
+function stringBytes$5(value) {
 	return new TextEncoder().encode(value).byteLength;
 }
-function isRecord$7(value) {
+function isRecord$8(value) {
 	return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 // src/clocks.ts
@@ -418,6 +419,7 @@ var CLOCK_CONTENT_CAPABILITIES = [
 	"structured-viewer",
 	"kanban-board",
 	"task-list",
+	"text-sorter",
 	"note-graph",
 	"calendar",
 	"diagram-renderer",
@@ -591,7 +593,7 @@ function validatePluginBundles(value, catalogPluginIds) {
 	const bundleNames = /* @__PURE__ */ new Set();
 	for (const [bundleIndex, bundle] of value.entries()) {
 		const field = `bundles[${bundleIndex}]`;
-		if (!isRecord$6(bundle)) {
+		if (!isRecord$7(bundle)) {
 			errors.push(`${field} must be an object.`);
 			continue;
 		}
@@ -614,7 +616,7 @@ function validatePluginBundles(value, catalogPluginIds) {
 		const roleNames = /* @__PURE__ */ new Set();
 		for (const [roleIndex, role] of bundle.roles.entries()) {
 			const roleField = `${field}.roles[${roleIndex}]`;
-			if (!isRecord$6(role)) {
+			if (!isRecord$7(role)) {
 				errors.push(`${roleField} must be an object.`);
 				continue;
 			}
@@ -655,7 +657,7 @@ function assertValidPluginBundles(value, catalogPluginIds) {
 }
 function validatePluginManifest(value) {
 	const errors = [];
-	if (!isRecord$6(value)) return invalid("Manifest must be an object.");
+	if (!isRecord$7(value)) return invalid("Manifest must be an object.");
 	requireEqual(value.schemaVersion, 1, "schemaVersion", errors);
 	requireString(value.id, "id", errors);
 	if (typeof value.id === "string" && !/^(?=.*\.)[a-z0-9]+(?:[.-][a-z0-9]+)+$/.test(value.id)) errors.push("id must be a namespaced lowercase identifier such as denote.example.");
@@ -673,23 +675,23 @@ function validatePluginManifest(value) {
 	requireSafeRelativePath(value.entrypoint, "entrypoint", errors);
 	if (typeof value.entrypoint === "string" && !value.entrypoint.startsWith("dist/")) errors.push("entrypoint must point inside the package dist/ directory.");
 	if (value.diagramRenderer !== void 0) {
-		if (!isRecord$6(value.diagramRenderer)) errors.push("diagramRenderer must be an object.");
+		if (!isRecord$7(value.diagramRenderer)) errors.push("diagramRenderer must be an object.");
 		else {
 			requireSafeRelativePath(value.diagramRenderer.entrypoint, "diagramRenderer.entrypoint", errors);
 			if (typeof value.diagramRenderer.entrypoint === "string" && !value.diagramRenderer.entrypoint.startsWith("dist/")) errors.push("diagramRenderer.entrypoint must point inside the package dist/ directory.");
 			if (value.diagramRenderer.entrypoint === value.entrypoint) errors.push("diagramRenderer.entrypoint must differ from entrypoint.");
 		}
 	}
-	const hasDiagramPermission = Array.isArray(value.permissions) && value.permissions.some((permission) => isRecord$6(permission) && permission.capability === "diagram-renderer");
+	const hasDiagramPermission = Array.isArray(value.permissions) && value.permissions.some((permission) => isRecord$7(permission) && permission.capability === "diagram-renderer");
 	if (hasDiagramPermission && value.diagramRenderer === void 0) errors.push("diagram-renderer permission requires diagramRenderer.");
 	if (!hasDiagramPermission && value.diagramRenderer !== void 0) errors.push("diagramRenderer requires the diagram-renderer permission.");
-	const hasReminderPermission = Array.isArray(value.permissions) && value.permissions.some((permission) => isRecord$6(permission) && permission.capability === "reminders");
-	const hasNotificationPermission = Array.isArray(value.permissions) && value.permissions.some((permission) => isRecord$6(permission) && permission.capability === "notifications");
+	const hasReminderPermission = Array.isArray(value.permissions) && value.permissions.some((permission) => isRecord$7(permission) && permission.capability === "reminders");
+	const hasNotificationPermission = Array.isArray(value.permissions) && value.permissions.some((permission) => isRecord$7(permission) && permission.capability === "notifications");
 	if (hasReminderPermission && !hasNotificationPermission) errors.push("reminders permission requires notifications permission.");
-	const hasClocks = Array.isArray(value.permissions) && value.permissions.some((permission) => isRecord$6(permission) && permission.capability === "clocks");
+	const hasClocks = Array.isArray(value.permissions) && value.permissions.some((permission) => isRecord$7(permission) && permission.capability === "clocks");
 	if (hasClocks && !hasNotificationPermission) errors.push("clocks permission requires notifications permission.");
-	if (hasClocks && Array.isArray(value.permissions) && value.permissions.some((permission) => isRecord$6(permission) && CLOCK_CONTENT_CAPABILITIES.some((capability) => capability === permission.capability))) errors.push("clocks cannot share a worker with content-based capabilities.");
-	if (Array.isArray(value.permissions) && value.permissions.some((permission) => isRecord$6(permission) && SENSITIVE_TOOL_FEATURES.some((feature) => feature === permission.capability)) && value.permissions.length !== 1) errors.push("Sensitive tools require one isolated speech, credential-store, sync, or assistant permission.");
+	if (hasClocks && Array.isArray(value.permissions) && value.permissions.some((permission) => isRecord$7(permission) && CLOCK_CONTENT_CAPABILITIES.some((capability) => capability === permission.capability))) errors.push("clocks cannot share a worker with content-based capabilities.");
+	if (Array.isArray(value.permissions) && value.permissions.some((permission) => isRecord$7(permission) && SENSITIVE_TOOL_FEATURES.some((feature) => feature === permission.capability)) && value.permissions.length !== 1) errors.push("Sensitive tools require one isolated speech, credential-store, sync, or assistant permission.");
 	if (value.legal !== void 0) {
 		if (!Array.isArray(value.legal) || value.legal.length === 0) errors.push("legal must be a non-empty array.");
 		else {
@@ -724,20 +726,20 @@ function parsePluginManifest(value) {
 	return value;
 }
 function validatePluginCatalogEntry(value) {
-	if (!isRecord$6(value)) return invalid("Catalog entry must be an object.");
+	if (!isRecord$7(value)) return invalid("Catalog entry must be an object.");
 	const errors = validatePluginManifest(value.manifest).errors;
-	if (!isRecord$6(value.artifact)) errors.push("artifact must be an object.");
+	if (!isRecord$7(value.artifact)) errors.push("artifact must be an object.");
 	else {
 		requireHttpsUrl(value.artifact.url, "artifact.url", errors);
 		if (typeof value.artifact.sha256 !== "string" || !/^[a-f0-9]{64}$/i.test(value.artifact.sha256)) errors.push("artifact.sha256 must be a 64-character SHA-256 hex digest.");
-		if (!isRecord$6(value.provenance)) errors.push("provenance must be an object.");
+		if (!isRecord$7(value.provenance)) errors.push("provenance must be an object.");
 		else {
 			requireString(value.provenance.publisherId, "provenance.publisherId", errors);
 			if (typeof value.provenance.sourceCommit !== "string" || !/^[a-f0-9]{40}$/i.test(value.provenance.sourceCommit)) errors.push("provenance.sourceCommit must be a full 40-character Git commit SHA.");
 			if (value.provenance.trusted !== true) errors.push("provenance.trusted must be true for catalog plugins.");
 		}
 		if (value.revoked !== void 0) {
-			if (!isRecord$6(value.revoked)) errors.push("revoked must be an object.");
+			if (!isRecord$7(value.revoked)) errors.push("revoked must be an object.");
 			else {
 				requireString(value.revoked.reason, "revoked.reason", errors);
 				requireString(value.revoked.revokedAt, "revoked.revokedAt", errors);
@@ -790,7 +792,7 @@ function checkPluginCompatibility(manifest, denoteVersion, apiVersion) {
 	};
 }
 function validatePublisher(value, errors) {
-	if (!isRecord$6(value)) {
+	if (!isRecord$7(value)) {
 		errors.push("publisher must be an object.");
 		return;
 	}
@@ -798,7 +800,7 @@ function validatePublisher(value, errors) {
 	if (value.url !== void 0) requireHttpsUrl(value.url, "publisher.url", errors);
 }
 function validateCompatibility(value, errors) {
-	if (!isRecord$6(value)) {
+	if (!isRecord$7(value)) {
 		errors.push("compatibility must be an object.");
 		return;
 	}
@@ -816,7 +818,7 @@ function validatePermissions(value, errors) {
 	}
 	const seen = /* @__PURE__ */ new Set();
 	value.forEach((permission, index) => {
-		if (!isRecord$6(permission)) {
+		if (!isRecord$7(permission)) {
 			errors.push(`permissions[${index}] must be an object.`);
 			return;
 		}
@@ -834,7 +836,7 @@ function validatePermissions(value, errors) {
 		} else if ("hosts" in permission) errors.push(`permissions[${index}].hosts is only valid for network permission.`);
 		if (permission.capability === "process") {
 			const executableMap = permission.executables;
-			if (!isRecord$6(executableMap) || ![
+			if (!isRecord$7(executableMap) || ![
 				"macos",
 				"linux",
 				"windows"
@@ -866,14 +868,14 @@ function validatePermissions(value, errors) {
 	});
 }
 function validateSettings(value, errors) {
-	if (!isRecord$6(value) || !isRecord$6(value.properties)) {
+	if (!isRecord$7(value) || !isRecord$7(value.properties)) {
 		errors.push("settings.properties must be an object.");
 		return;
 	}
 	if (typeof value.version !== "number" || !Number.isSafeInteger(value.version) || value.version <= 0) errors.push("settings.version must be a positive integer.");
 	for (const [key, definition] of Object.entries(value.properties)) {
 		if (!/^[a-z][a-zA-Z0-9]*$/.test(key)) errors.push(`settings property ${key} must use lower camel case.`);
-		if (!isRecord$6(definition)) {
+		if (!isRecord$7(definition)) {
 			errors.push(`settings.properties.${key} must be an object.`);
 			continue;
 		}
@@ -900,7 +902,7 @@ function validateSettings(value, errors) {
 				else {
 					const values = /* @__PURE__ */ new Set();
 					for (const [optionIndex, option] of definition.options.entries()) {
-						if (!isRecord$6(option) || typeof option.value !== "string" || typeof option.label !== "string") {
+						if (!isRecord$7(option) || typeof option.value !== "string" || typeof option.label !== "string") {
 							errors.push(`settings.properties.${key}.options[${optionIndex}] must contain string value and label.`);
 							continue;
 						}
@@ -919,7 +921,7 @@ function validateSettings(value, errors) {
 		}
 		const seen = /* @__PURE__ */ new Set();
 		for (const [index, migration] of value.migrations.entries()) {
-			if (!isRecord$6(migration)) {
+			if (!isRecord$7(migration)) {
 				errors.push(`settings.migrations[${index}] must be an object.`);
 				continue;
 			}
@@ -928,7 +930,7 @@ function validateSettings(value, errors) {
 			else seen.add(migration.from);
 			if (migration.rename !== void 0 && !isStringRecord(migration.rename)) errors.push(`settings.migrations[${index}].rename must map strings.`);
 			if (migration.remove !== void 0 && (!Array.isArray(migration.remove) || migration.remove.some((key) => typeof key !== "string"))) errors.push(`settings.migrations[${index}].remove must contain strings.`);
-			if (migration.defaults !== void 0 && !isRecord$6(migration.defaults)) errors.push(`settings.migrations[${index}].defaults must be an object.`);
+			if (migration.defaults !== void 0 && !isRecord$7(migration.defaults)) errors.push(`settings.migrations[${index}].defaults must be an object.`);
 		}
 		if (typeof value.version === "number" && Number.isSafeInteger(value.version)) {
 			for (let version = 1; version < value.version; version += 1) if (!seen.has(version)) errors.push(`settings.migrations is missing version ${version} to ${version + 1}.`);
@@ -982,11 +984,11 @@ function invalid(message) {
 		errors: [message]
 	};
 }
-function isRecord$6(value) {
+function isRecord$7(value) {
 	return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 function isStringRecord(value) {
-	return isRecord$6(value) && Object.values(value).every((entry) => typeof entry === "string");
+	return isRecord$7(value) && Object.values(value).every((entry) => typeof entry === "string");
 }
 function validHostPattern(value) {
 	const host = value.startsWith("*.") ? value.slice(2) : value;
@@ -1096,7 +1098,7 @@ var STRUCTURED_VIEWER_EXTENSIONS = /* @__PURE__ */ new Set([
 ]);
 var SAFE_TEXT$3 = /^[^\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]*$/u;
 function isPluginStructuredViewerRegistration(value) {
-	if (!isRecord$5(value)) return false;
+	if (!isRecord$6(value)) return false;
 	if (!safeText(value.id, 160) || !safeText(value.title, 160) || !Array.isArray(value.extensions) || value.extensions.length === 0 || value.extensions.length > 16) return false;
 	const extensions = /* @__PURE__ */ new Set();
 	for (const extension of value.extensions) {
@@ -1106,8 +1108,8 @@ function isPluginStructuredViewerRegistration(value) {
 	return true;
 }
 function isPluginStructuredViewModel(value) {
-	if (!isRecord$5(value) || typeof value.truncated !== "boolean" || !Array.isArray(value.notices) || value.notices.length > 16 || !value.notices.every((notice) => safeText(notice, 512)) || !Array.isArray(value.nodes) || value.nodes.length > 5e4) return false;
-	let modelBytes = value.notices.reduce((total, notice) => total + stringBytes$3(notice), 0);
+	if (!isRecord$6(value) || typeof value.truncated !== "boolean" || !Array.isArray(value.notices) || value.notices.length > 16 || !value.notices.every((notice) => safeText(notice, 512)) || !Array.isArray(value.nodes) || value.nodes.length > 5e4) return false;
+	let modelBytes = value.notices.reduce((total, notice) => total + stringBytes$4(notice), 0);
 	if (value.error !== null) {
 		if (value.rootId !== null || value.nodes.length !== 0 || !isParseError(value.error)) return false;
 		modelBytes += parseErrorBytes(value.error);
@@ -1133,11 +1135,11 @@ function isPluginStructuredViewModel(value) {
 	return true;
 }
 function isStructuredNode(value) {
-	if (!isRecord$5(value) || !safeText(value.id, 256) || !(value.parentId === null || safeText(value.parentId, 256)) || !safeDisplayText$3(value.label, 512) || typeof value.type !== "string" || !CONTAINER_TYPES.has(value.type) && !SCALAR_TYPES.has(value.type) || !nonNegativeInteger$2(value.depth) || value.depth > 256 || !nonNegativeInteger$2(value.childCount) || !(value.anchor === void 0 || safeText(value.anchor, 128))) return false;
+	if (!isRecord$6(value) || !safeText(value.id, 256) || !(value.parentId === null || safeText(value.parentId, 256)) || !safeDisplayText$3(value.label, 512) || typeof value.type !== "string" || !CONTAINER_TYPES.has(value.type) && !SCALAR_TYPES.has(value.type) || !nonNegativeInteger$2(value.depth) || value.depth > 256 || !nonNegativeInteger$2(value.childCount) || !(value.anchor === void 0 || safeText(value.anchor, 128))) return false;
 	return CONTAINER_TYPES.has(value.type) ? value.value === void 0 : safeDisplayText$3(value.value, 4096) && value.childCount === 0;
 }
 function isParseError(value) {
-	return isRecord$5(value) && safeText(value.message, 1024) && (value.line === void 0 || positiveInteger$2(value.line)) && (value.column === void 0 || positiveInteger$2(value.column)) && (value.code === void 0 || safeText(value.code, 80));
+	return isRecord$6(value) && safeText(value.message, 1024) && (value.line === void 0 || positiveInteger$2(value.line)) && (value.column === void 0 || positiveInteger$2(value.column)) && (value.code === void 0 || safeText(value.code, 80));
 }
 function safeText(value, maxLength) {
 	return typeof value === "string" && value.trim().length > 0 && value.length <= maxLength && SAFE_TEXT$3.test(value);
@@ -1159,15 +1161,15 @@ function structuredNodeBytes(node) {
 		node.type,
 		node.value ?? "",
 		node.anchor ?? ""
-	].reduce((total, text) => total + stringBytes$3(text), 32);
+	].reduce((total, text) => total + stringBytes$4(text), 32);
 }
 function parseErrorBytes(error) {
-	return stringBytes$3(String(error.message)) + stringBytes$3(String(error.code ?? "")) + 32;
+	return stringBytes$4(String(error.message)) + stringBytes$4(String(error.code ?? "")) + 32;
 }
-function stringBytes$3(value) {
+function stringBytes$4(value) {
 	return new TextEncoder().encode(value).byteLength;
 }
-function isRecord$5(value) {
+function isRecord$6(value) {
 	return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 // src/kanban.ts
@@ -1207,7 +1209,7 @@ function detectPluginKanbanSourceFormat(source) {
 	return end > 0 && lines.slice(1, end).some((line) => /^kanban-plugin:[ \t]*(?:board|"board"|'board')[ \t]*(?:#.*)?$/.test(line)) ? "obsidian-kanban" : null;
 }
 function isPluginKanbanRegistration(value) {
-	if (!isRecord$4(value) || !safeSingleLine$2(value.id, 160) || !safeSingleLine$2(value.title, 160) || !Array.isArray(value.fileSuffixes) || value.fileSuffixes.length === 0 || value.fileSuffixes.length > 4 || !safeSingleLine$2(value.defaultFileName, 128) || value.sourceFormats !== void 0 && (!Array.isArray(value.sourceFormats) || value.sourceFormats.length === 0 || value.sourceFormats.length > 2 || new Set(value.sourceFormats).size !== value.sourceFormats.length || !value.sourceFormats.every(isKanbanSourceFormat))) return false;
+	if (!isRecord$5(value) || !safeSingleLine$2(value.id, 160) || !safeSingleLine$2(value.title, 160) || !Array.isArray(value.fileSuffixes) || value.fileSuffixes.length === 0 || value.fileSuffixes.length > 4 || !safeSingleLine$2(value.defaultFileName, 128) || value.sourceFormats !== void 0 && (!Array.isArray(value.sourceFormats) || value.sourceFormats.length === 0 || value.sourceFormats.length > 2 || new Set(value.sourceFormats).size !== value.sourceFormats.length || !value.sourceFormats.every(isKanbanSourceFormat))) return false;
 	const defaultFileName = value.defaultFileName;
 	if (defaultFileName.includes("/") || defaultFileName.includes("\\")) return false;
 	const suffixes = /* @__PURE__ */ new Set();
@@ -1218,9 +1220,9 @@ function isPluginKanbanRegistration(value) {
 	return [...suffixes].some((suffix) => defaultFileName.toLowerCase().endsWith(suffix));
 }
 function isPluginKanbanBoardModel(value) {
-	if (!isRecord$4(value) || !safeDisplayText$2(value.title, 200) || value.sourceFormat !== void 0 && !isKanbanSourceFormat(value.sourceFormat) || typeof value.canInitialize !== "boolean" || !Array.isArray(value.notices) || value.notices.length > 16 || !value.notices.every((notice) => safeDisplayText$2(notice, 512)) || !Array.isArray(value.columns) || value.columns.length > 128) return false;
-	let bytes = stringBytes$2(value.title);
-	for (const notice of value.notices) bytes += stringBytes$2(notice);
+	if (!isRecord$5(value) || !safeDisplayText$2(value.title, 200) || value.sourceFormat !== void 0 && !isKanbanSourceFormat(value.sourceFormat) || typeof value.canInitialize !== "boolean" || !Array.isArray(value.notices) || value.notices.length > 16 || !value.notices.every((notice) => safeDisplayText$2(notice, 512)) || !Array.isArray(value.columns) || value.columns.length > 128) return false;
+	let bytes = stringBytes$3(value.title);
+	for (const notice of value.notices) bytes += stringBytes$3(notice);
 	if (value.error !== null) return !value.canInitialize && value.title === "" && value.columns.length === 0 && value.sourceFormat === void 0 && isKanbanError(value.error) && bytes + errorBytes(value.error) <= 8388608;
 	if (value.canInitialize) return value.title === "" && value.columns.length === 0 && value.sourceFormat === void 0 && bytes <= 8388608;
 	if (!safeSingleLine$2(value.title, 200)) return false;
@@ -1235,13 +1237,13 @@ function isPluginKanbanBoardModel(value) {
 	return true;
 }
 function isPluginKanbanEditRequest(value) {
-	return isRecord$4(value) && safePath$2(value.path) && sourceWithinLimit(value.source) && isPluginKanbanEdit(value.edit);
+	return isRecord$5(value) && safePath$2(value.path) && sourceWithinLimit(value.source) && isPluginKanbanEdit(value.edit);
 }
 function isPluginKanbanEditResult(value) {
-	return isRecord$4(value) && sourceWithinLimit(value.source) && isPluginKanbanBoardModel(value.model);
+	return isRecord$5(value) && sourceWithinLimit(value.source) && isPluginKanbanBoardModel(value.model);
 }
 function isPluginKanbanEdit(value) {
-	if (!isRecord$4(value) || typeof value.type !== "string") return false;
+	if (!isRecord$5(value) || typeof value.type !== "string") return false;
 	switch (value.type) {
 		case "migrate": return safeTitle(value.title);
 		case "initialize": return safeTitle(value.title) && safeTitle(value.initialColumnTitle);
@@ -1259,26 +1261,26 @@ function isPluginKanbanEdit(value) {
 	}
 }
 function isPluginKanbanBoardRequest(value) {
-	return isRecord$4(value) && safePath$2(value.path) && sourceWithinLimit(value.source);
+	return isRecord$5(value) && safePath$2(value.path) && sourceWithinLimit(value.source);
 }
 function isKanbanColumn(value, ids) {
-	if (!isRecord$4(value) || !safeId(value.id) || ids.has(value.id) || !safeTitle(value.title) || !Array.isArray(value.cards) || value.cards.length > 5e3) return false;
+	if (!isRecord$5(value) || !safeId(value.id) || ids.has(value.id) || !safeTitle(value.title) || !Array.isArray(value.cards) || value.cards.length > 5e3) return false;
 	ids.add(value.id);
 	return value.cards.every((card) => isKanbanCard(card, ids));
 }
 function isKanbanCard(value, ids) {
-	if (!isRecord$4(value) || !safeId(value.id) || ids.has(value.id) || !safeTitle(value.title) || !safeBody(value.body) || value.completed !== void 0 && typeof value.completed !== "boolean" || !Array.isArray(value.tags) || value.tags.length > 32 || !value.tags.every((tag) => safeSingleLine$2(tag, 80)) || !Array.isArray(value.links) || value.links.length > 32 || !value.links.every((link) => isRecord$4(link) && safeDisplayText$2(link.label, 160) && safeDisplayText$2(link.href, 1024))) return false;
+	if (!isRecord$5(value) || !safeId(value.id) || ids.has(value.id) || !safeTitle(value.title) || !safeBody(value.body) || value.completed !== void 0 && typeof value.completed !== "boolean" || !Array.isArray(value.tags) || value.tags.length > 32 || !value.tags.every((tag) => safeSingleLine$2(tag, 80)) || !Array.isArray(value.links) || value.links.length > 32 || !value.links.every((link) => isRecord$5(link) && safeDisplayText$2(link.label, 160) && safeDisplayText$2(link.href, 1024))) return false;
 	ids.add(value.id);
 	return true;
 }
 function isKanbanError(value) {
-	return isRecord$4(value) && safeDisplayText$2(value.message, 1024) && value.message.length > 0 && (value.line === void 0 || positiveInteger$1(value.line)) && (value.column === void 0 || positiveInteger$1(value.column)) && (value.code === void 0 || safeSingleLine$2(value.code, 80));
+	return isRecord$5(value) && safeDisplayText$2(value.message, 1024) && value.message.length > 0 && (value.line === void 0 || positiveInteger$1(value.line)) && (value.column === void 0 || positiveInteger$1(value.column)) && (value.code === void 0 || safeSingleLine$2(value.code, 80));
 }
 function errorBytes(value) {
-	return stringBytes$2(String(value.message)) + stringBytes$2(String(value.code ?? "")) + 32;
+	return stringBytes$3(String(value.message)) + stringBytes$3(String(value.code ?? "")) + 32;
 }
 function columnBytes(column) {
-	return column.cards.reduce((total, card) => total + stringBytes$2(card.id) + stringBytes$2(card.title) + stringBytes$2(card.body) + card.tags.reduce((sum, tag) => sum + stringBytes$2(tag), 0) + card.links.reduce((sum, link) => sum + stringBytes$2(link.label) + stringBytes$2(link.href), 0) + 48, stringBytes$2(column.id) + stringBytes$2(column.title) + 24);
+	return column.cards.reduce((total, card) => total + stringBytes$3(card.id) + stringBytes$3(card.title) + stringBytes$3(card.body) + card.tags.reduce((sum, tag) => sum + stringBytes$3(tag), 0) + card.links.reduce((sum, link) => sum + stringBytes$3(link.label) + stringBytes$3(link.href), 0) + 48, stringBytes$3(column.id) + stringBytes$3(column.title) + 24);
 }
 function safeId(value) {
 	return typeof value === "string" && SAFE_ID.test(value);
@@ -1293,7 +1295,7 @@ function safeTitle(value) {
 	return safeSingleLine$2(value, 200);
 }
 function safeBody(value) {
-	return typeof value === "string" && value.length <= 65536 && stringBytes$2(value) <= 65536;
+	return typeof value === "string" && value.length <= 65536 && stringBytes$3(value) <= 65536;
 }
 function safePath$2(value) {
 	return safeDisplayText$2(value, 4096) && value.length > 0 && !value.startsWith("/") && !value.startsWith("\\");
@@ -1305,15 +1307,15 @@ function safeDisplayText$2(value, maxLength) {
 	return typeof value === "string" && value.length <= maxLength && SAFE_TEXT$2.test(value);
 }
 function sourceWithinLimit(value) {
-	return typeof value === "string" && stringBytes$2(value) <= 4194304;
+	return typeof value === "string" && stringBytes$3(value) <= 4194304;
 }
 function positiveInteger$1(value) {
 	return Number.isSafeInteger(value) && Number(value) > 0;
 }
-function stringBytes$2(value) {
+function stringBytes$3(value) {
 	return new TextEncoder().encode(value).byteLength;
 }
-function isRecord$4(value) {
+function isRecord$5(value) {
 	return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 // src/taskList.ts
@@ -1330,16 +1332,16 @@ var MAX_PLUGIN_TASK_LIST_HEADING_DEPTH = 12;
 var MAX_PLUGIN_TASK_LIST_SOURCE_LINE_BYTES = 8192;
 var SAFE_TEXT$1 = /^[^\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]*$/u;
 function isPluginTaskListRegistration(value) {
-	return isRecord$3(value) && safeSingleLine$1(value.id, 160) && safeSingleLine$1(value.title, 160);
+	return isRecord$4(value) && safeSingleLine$1(value.id, 160) && safeSingleLine$1(value.title, 160);
 }
 function isPluginTaskListIndexRequest(value) {
-	if (!isRecord$3(value) || value.mode !== "replace" && value.mode !== "update" || !Array.isArray(value.documents) || value.documents.length > 256 || !Array.isArray(value.removedPaths) || value.removedPaths.length > 512 || !nonNegativeInteger$1(value.skippedCount) || typeof value.truncated !== "boolean") return false;
+	if (!isRecord$4(value) || value.mode !== "replace" && value.mode !== "update" || !Array.isArray(value.documents) || value.documents.length > 256 || !Array.isArray(value.removedPaths) || value.removedPaths.length > 512 || !nonNegativeInteger$1(value.skippedCount) || typeof value.truncated !== "boolean") return false;
 	const documentPaths = /* @__PURE__ */ new Set();
 	let sourceBytes = 0;
 	for (const document of value.documents) {
 		if (!isPluginTaskListDocument(document) || documentPaths.has(document.path)) return false;
 		documentPaths.add(document.path);
-		sourceBytes += stringBytes$1(document.source);
+		sourceBytes += stringBytes$2(document.source);
 		if (sourceBytes > 524288) return false;
 	}
 	const removedPaths = /* @__PURE__ */ new Set();
@@ -1350,7 +1352,7 @@ function isPluginTaskListIndexRequest(value) {
 	return value.mode !== "replace" || removedPaths.size === 0;
 }
 function isPluginTaskListQuery(value) {
-	return isRecord$3(value) && [
+	return isRecord$4(value) && [
 		"all",
 		"open",
 		"completed"
@@ -1363,7 +1365,7 @@ function isPluginTaskListQuery(value) {
 	].includes(String(value.due)) && isTaskListDate(value.today) && isTimeZone(value.timeZone);
 }
 function isPluginTaskListModel(value) {
-	if (!isRecord$3(value) || !Array.isArray(value.tasks) || value.tasks.length > 1e3 || !nonNegativeInteger$1(value.totalTasks) || !nonNegativeInteger$1(value.matchingTasks) || value.totalTasks < value.matchingTasks || value.matchingTasks < value.tasks.length || !Array.isArray(value.availableTags) || value.availableTags.length > 256 || !value.availableTags.every((tag) => safeSingleLine$1(tag, 80)) || new Set(value.availableTags).size !== value.availableTags.length || typeof value.truncated !== "boolean" || !Array.isArray(value.notices) || value.notices.length > 16 || !value.notices.every((notice) => safeDisplayText$1(notice, 512))) return false;
+	if (!isRecord$4(value) || !Array.isArray(value.tasks) || value.tasks.length > 1e3 || !nonNegativeInteger$1(value.totalTasks) || !nonNegativeInteger$1(value.matchingTasks) || value.totalTasks < value.matchingTasks || value.matchingTasks < value.tasks.length || !Array.isArray(value.availableTags) || value.availableTags.length > 256 || !value.availableTags.every((tag) => safeSingleLine$1(tag, 80)) || new Set(value.availableTags).size !== value.availableTags.length || typeof value.truncated !== "boolean" || !Array.isArray(value.notices) || value.notices.length > 16 || !value.notices.every((notice) => safeDisplayText$1(notice, 512))) return false;
 	const ids = /* @__PURE__ */ new Set();
 	return value.tasks.every((task) => {
 		if (!isPluginTaskListItem(task) || ids.has(task.id)) return false;
@@ -1372,11 +1374,11 @@ function isPluginTaskListModel(value) {
 	});
 }
 function isPluginTaskListToggleRequest(value) {
-	return isRecord$3(value) && safePath$1(value.path) && typeof value.source === "string" && stringBytes$1(value.source) <= 262144 && isPluginTaskListLocator(value.locator) && value.locator.path === value.path && typeof value.checked === "boolean";
+	return isRecord$4(value) && safePath$1(value.path) && typeof value.source === "string" && stringBytes$2(value.source) <= 262144 && isPluginTaskListLocator(value.locator) && value.locator.path === value.path && typeof value.checked === "boolean";
 }
 function isPluginTaskListToggleResult(value) {
-	if (!isRecord$3(value)) return false;
-	if (value.status === "applied") return typeof value.source === "string" && stringBytes$1(value.source) <= 262144;
+	if (!isRecord$4(value)) return false;
+	if (value.status === "applied") return typeof value.source === "string" && stringBytes$2(value.source) <= 262144;
 	return value.status === "conflict" && [
 		"missing",
 		"ambiguous",
@@ -1389,13 +1391,13 @@ function isTaskListDate(value) {
 	return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
 }
 function isPluginTaskListDocument(value) {
-	return isRecord$3(value) && safePath$1(value.path) && safeSingleLine$1(value.title, 200) && typeof value.source === "string" && stringBytes$1(value.source) <= 262144;
+	return isRecord$4(value) && safePath$1(value.path) && safeSingleLine$1(value.title, 200) && typeof value.source === "string" && stringBytes$2(value.source) <= 262144;
 }
 function isPluginTaskListItem(value) {
-	return isRecord$3(value) && safeSingleLine$1(value.id, 4096) && safePath$1(value.path) && safeSingleLine$1(value.noteTitle, 200) && positiveInteger(value.line) && safeDisplayText$1(value.text, 4096) && value.text.trim().length > 0 && typeof value.checked === "boolean" && isHeadingPath(value.headingPath) && Array.isArray(value.tags) && value.tags.length <= 32 && value.tags.every((tag) => safeSingleLine$1(tag, 80)) && new Set(value.tags).size === value.tags.length && (value.dueDate === null || isTaskListDate(value.dueDate)) && isPluginTaskListLocator(value.locator) && value.locator.path === value.path && value.locator.checked === value.checked;
+	return isRecord$4(value) && safeSingleLine$1(value.id, 4096) && safePath$1(value.path) && safeSingleLine$1(value.noteTitle, 200) && positiveInteger(value.line) && safeDisplayText$1(value.text, 4096) && value.text.trim().length > 0 && typeof value.checked === "boolean" && isHeadingPath(value.headingPath) && Array.isArray(value.tags) && value.tags.length <= 32 && value.tags.every((tag) => safeSingleLine$1(tag, 80)) && new Set(value.tags).size === value.tags.length && (value.dueDate === null || isTaskListDate(value.dueDate)) && isPluginTaskListLocator(value.locator) && value.locator.path === value.path && value.locator.checked === value.checked;
 }
 function isPluginTaskListLocator(value) {
-	return isRecord$3(value) && safePath$1(value.path) && typeof value.sourceLine === "string" && value.sourceLine.length > 0 && stringBytes$1(value.sourceLine) <= 8192 && SAFE_TEXT$1.test(value.sourceLine) && isHeadingPath(value.headingPath) && positiveInteger(value.occurrence) && positiveInteger(value.matchCount) && value.occurrence <= value.matchCount && typeof value.checked === "boolean";
+	return isRecord$4(value) && safePath$1(value.path) && typeof value.sourceLine === "string" && value.sourceLine.length > 0 && stringBytes$2(value.sourceLine) <= 8192 && SAFE_TEXT$1.test(value.sourceLine) && isHeadingPath(value.headingPath) && positiveInteger(value.occurrence) && positiveInteger(value.matchCount) && value.occurrence <= value.matchCount && typeof value.checked === "boolean";
 }
 function isHeadingPath(value) {
 	return Array.isArray(value) && value.length <= 12 && value.every((heading) => safeSingleLine$1(heading, 200));
@@ -1426,104 +1428,10 @@ function positiveInteger(value) {
 function nonNegativeInteger$1(value) {
 	return Number.isSafeInteger(value) && Number(value) >= 0;
 }
-function stringBytes$1(value) {
+function stringBytes$2(value) {
 	return new TextEncoder().encode(value).byteLength;
 }
-function isRecord$3(value) {
-	return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-// src/noteGraph.ts
-var MAX_PLUGIN_NOTE_GRAPH_DOCUMENTS = 5e3;
-var MAX_PLUGIN_NOTE_GRAPH_SOURCE_BYTES = 262144;
-var MAX_PLUGIN_NOTE_GRAPH_INDEX_BYTES = 524288;
-var MAX_PLUGIN_NOTE_GRAPH_INDEX_DOCUMENTS = 256;
-var MAX_PLUGIN_NOTE_GRAPH_INDEX_REMOVALS = 512;
-var MAX_PLUGIN_NOTE_GRAPH_TOTAL_SOURCE_BYTES = 8388608;
-var MAX_PLUGIN_NOTE_GRAPH_TAGS_PER_DOCUMENT = 32;
-var MAX_PLUGIN_NOTE_GRAPH_NODES = 500;
-var MAX_PLUGIN_NOTE_GRAPH_EDGES = 2e3;
-var SAFE_TEXT = /^[^\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]*$/u;
-function isPluginNoteGraphRegistration(value) {
-	return isRecord$2(value) && safeSingleLine(value.id, 160) && safeSingleLine(value.title, 160);
-}
-function isPluginNoteGraphIndexRequest(value) {
-	if (!isRecord$2(value) || value.mode !== "replace" && value.mode !== "update" || !Array.isArray(value.documents) || value.documents.length > 256 || !Array.isArray(value.removedPaths) || value.removedPaths.length > 512 || !nonNegativeInteger(value.skippedCount) || typeof value.truncated !== "boolean") return false;
-	const documentPaths = /* @__PURE__ */ new Set();
-	let sourceBytes = 0;
-	for (const document of value.documents) {
-		if (!isPluginNoteGraphDocument(document) || documentPaths.has(document.path)) return false;
-		documentPaths.add(document.path);
-		sourceBytes += stringBytes(document.source);
-		if (sourceBytes > 524288) return false;
-	}
-	const removedPaths = /* @__PURE__ */ new Set();
-	for (const path of value.removedPaths) {
-		if (!safePath(path) || documentPaths.has(path) || removedPaths.has(path)) return false;
-		removedPaths.add(path);
-	}
-	return value.mode !== "replace" || removedPaths.size === 0;
-}
-function isPluginNoteGraphQuery(value) {
-	return isRecord$2(value) && (value.scope === "global" || value.scope === "local") && (value.activePath === null || safePath(value.activePath)) && (value.folder === null || safeFolder(value.folder)) && (value.tag === null || safeSingleLine(value.tag, 80)) && [
-		"all",
-		"only",
-		"connected"
-	].includes(String(value.orphanFilter)) && (value.depth === 1 || value.depth === 2 || value.depth === 3);
-}
-function isPluginNoteGraphModel(value) {
-	if (!isRecord$2(value) || !Array.isArray(value.nodes) || value.nodes.length > 500 || !Array.isArray(value.edges) || value.edges.length > 2e3 || !nonNegativeInteger(value.totalNotes) || !nonNegativeInteger(value.matchingNotes) || !nonNegativeInteger(value.totalEdges) || value.totalNotes < value.matchingNotes || value.matchingNotes < value.nodes.length || value.totalEdges < value.edges.length || !(value.activeNodeId === null || safeSingleLine(value.activeNodeId, 4096)) || typeof value.truncated !== "boolean" || !Array.isArray(value.notices) || value.notices.length > 16 || !value.notices.every((notice) => safeDisplayText(notice, 512))) return false;
-	const nodes = /* @__PURE__ */ new Map();
-	const paths = /* @__PURE__ */ new Set();
-	for (const node of value.nodes) {
-		if (!isPluginNoteGraphNode(node) || nodes.has(node.id) || paths.has(node.path)) return false;
-		nodes.set(node.id, node);
-		paths.add(node.path);
-	}
-	if (value.activeNodeId !== null && !nodes.has(value.activeNodeId)) return false;
-	const edges = /* @__PURE__ */ new Set();
-	for (const edge of value.edges) {
-		const source = isRecord$2(edge) && typeof edge.sourceId === "string" ? nodes.get(edge.sourceId) : void 0;
-		const target = isRecord$2(edge) && typeof edge.targetId === "string" ? nodes.get(edge.targetId) : void 0;
-		if (!isRecord$2(edge) || !safeSingleLine(edge.sourceId, 4096) || !safeSingleLine(edge.targetId, 4096) || edge.sourceId === edge.targetId || !source || !target || source.outgoing === 0 || target.incoming === 0) return false;
-		const key = `${edge.sourceId}\u0000${edge.targetId}`;
-		if (edges.has(key)) return false;
-		edges.add(key);
-	}
-	return true;
-}
-function isPluginNoteGraphDocument(value) {
-	if (!isRecord$2(value) || !safePath(value.path) || !safeSingleLine(value.title, 200) || typeof value.source !== "string" || stringBytes(value.source) > 262144 || !Array.isArray(value.tags) || value.tags.length > 32) return false;
-	const tags = /* @__PURE__ */ new Set();
-	for (const tag of value.tags) {
-		if (!safeSingleLine(tag, 80) || tags.has(tag)) return false;
-		tags.add(tag);
-	}
-	return true;
-}
-function isPluginNoteGraphNode(value) {
-	return isRecord$2(value) && safeSingleLine(value.id, 4096) && safePath(value.path) && safeSingleLine(value.title, 200) && Array.isArray(value.tags) && value.tags.length <= 32 && value.tags.every((tag) => safeSingleLine(tag, 80)) && new Set(value.tags).size === value.tags.length && nonNegativeInteger(value.incoming) && nonNegativeInteger(value.outgoing) && typeof value.orphan === "boolean" && value.orphan === (value.incoming === 0 && value.outgoing === 0) && (value.distance === null || nonNegativeInteger(value.distance) && value.distance <= 3);
-}
-function safePath(value) {
-	if (!safeDisplayText(value, 4096) || value.length === 0 || value.startsWith("/") || value.startsWith("\\") || value.includes("\\")) return false;
-	return !value.split("/").some((segment) => !segment || segment === "." || segment === "..");
-}
-function safeFolder(value) {
-	if (!safeDisplayText(value, 4096) || value.startsWith("/") || value.startsWith("\\") || value.includes("\\")) return false;
-	return value.length === 0 || !value.split("/").some((segment) => !segment || segment === "." || segment === "..");
-}
-function safeSingleLine(value, maxLength) {
-	return safeDisplayText(value, maxLength) && value.trim().length > 0 && !/[\r\n]/.test(value);
-}
-function safeDisplayText(value, maxLength) {
-	return typeof value === "string" && value.length <= maxLength && SAFE_TEXT.test(value);
-}
-function nonNegativeInteger(value) {
-	return Number.isSafeInteger(value) && Number(value) >= 0;
-}
-function stringBytes(value) {
-	return new TextEncoder().encode(value).byteLength;
-}
-function isRecord$2(value) {
+function isRecord$4(value) {
 	return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 // src/calendar.ts
@@ -1561,7 +1469,7 @@ function isCalendarPathSegment(value) {
 	].includes(value.toLowerCase()) && !/^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(value);
 }
 function isPluginCalendarRegistration(value) {
-	return isRecord$1(value) && safeLabel(value.id, 160) && safeLabel(value.title, 160) && (value.views === void 0 || Array.isArray(value.views) && value.views.length <= 3 && value.views.includes("dated") && value.views.every(isCalendarView) && new Set(value.views).size === value.views.length);
+	return isRecord$3(value) && safeLabel$1(value.id, 160) && safeLabel$1(value.title, 160) && (value.views === void 0 || Array.isArray(value.views) && value.views.length <= 3 && value.views.includes("dated") && value.views.every(isCalendarView) && new Set(value.views).size === value.views.length);
 }
 function isCalendarView(value) {
 	return value === "dated" || value === "created" || value === "updated";
@@ -1583,11 +1491,11 @@ function calendarDocumentBytes(document) {
 	return new TextEncoder().encode(JSON.stringify(document)).byteLength + 1;
 }
 function isPluginCalendarRequest(value) {
-	if (!isRecord$1(value) || value.view !== void 0 && !isCalendarView(value.view) || value.timeZone !== void 0 && !isCalendarTimeZone(value.timeZone) || (value.view === "created" || value.view === "updated") && value.timeZone === void 0 || typeof value.startDate !== "string" || typeof value.endDate !== "string" || calendarDates(value.startDate, value.endDate).length === 0 || !Array.isArray(value.documents) || value.documents.length > 5e3 || !Number.isSafeInteger(value.skippedCount) || Number(value.skippedCount) < 0 || typeof value.truncated !== "boolean") return false;
+	if (!isRecord$3(value) || value.view !== void 0 && !isCalendarView(value.view) || value.timeZone !== void 0 && !isCalendarTimeZone(value.timeZone) || (value.view === "created" || value.view === "updated") && value.timeZone === void 0 || typeof value.startDate !== "string" || typeof value.endDate !== "string" || calendarDates(value.startDate, value.endDate).length === 0 || !Array.isArray(value.documents) || value.documents.length > 5e3 || !Number.isSafeInteger(value.skippedCount) || Number(value.skippedCount) < 0 || typeof value.truncated !== "boolean") return false;
 	const paths = /* @__PURE__ */ new Set();
 	let bytes = 0;
 	for (const document of value.documents) {
-		if (!isRecord$1(document) || !isCalendarNotePath(document.path) || paths.has(document.path) || !safeLabel(document.title, 200) || typeof document.frontmatter !== "string" || document.metadataAvailable !== void 0 && typeof document.metadataAvailable !== "boolean" || !isOptionalTimestamp(document.createdAt) || !isOptionalTimestamp(document.modifiedAt) || new TextEncoder().encode(document.frontmatter).byteLength > 8192) return false;
+		if (!isRecord$3(document) || !isCalendarNotePath(document.path) || paths.has(document.path) || !safeLabel$1(document.title, 200) || typeof document.frontmatter !== "string" || document.metadataAvailable !== void 0 && typeof document.metadataAvailable !== "boolean" || !isOptionalTimestamp(document.createdAt) || !isOptionalTimestamp(document.modifiedAt) || new TextEncoder().encode(document.frontmatter).byteLength > 8192) return false;
 		paths.add(document.path);
 		bytes += calendarDocumentBytes({
 			path: document.path,
@@ -1602,28 +1510,201 @@ function isPluginCalendarRequest(value) {
 	return true;
 }
 function isPluginCalendarModel(value, request) {
-	if (!isRecord$1(value) || value.view !== void 0 && !isCalendarView(value.view) || request && (value.view ?? "dated") !== (request.view ?? "dated") || !Array.isArray(value.days) || value.days.length === 0 || value.days.length > 42 || typeof value.truncated !== "boolean" || !Array.isArray(value.notices) || value.notices.length > 16 || !value.notices.every((notice) => safeLabel(notice, 512))) return false;
+	if (!isRecord$3(value) || value.view !== void 0 && !isCalendarView(value.view) || request && (value.view ?? "dated") !== (request.view ?? "dated") || !Array.isArray(value.days) || value.days.length === 0 || value.days.length > 42 || typeof value.truncated !== "boolean" || !Array.isArray(value.notices) || value.notices.length > 16 || !value.notices.every((notice) => safeLabel$1(notice, 512))) return false;
 	const first = value.days[0];
 	const last = value.days[value.days.length - 1];
-	if (!isRecord$1(first) || !isRecord$1(last) || !isCalendarDate(first.date) || !isCalendarDate(last.date)) return false;
+	if (!isRecord$3(first) || !isRecord$3(last) || !isCalendarDate(first.date) || !isCalendarDate(last.date)) return false;
 	const dates = calendarDates(first.date, last.date);
 	if (dates.length !== value.days.length || request && (first.date !== request.startDate || last.date !== request.endDate)) return false;
 	const availablePaths = request ? new Set(request.documents.map(({ path }) => path)) : null;
 	const dailyPaths = /* @__PURE__ */ new Set();
 	const notePaths = /* @__PURE__ */ new Set();
 	for (const [index, day] of value.days.entries()) {
-		if (!isRecord$1(day) || day.date !== dates[index] || !isCalendarNotePath(day.dailyNotePath) || dailyPaths.has(day.dailyNotePath.toLowerCase()) || !Array.isArray(day.notes) || day.notes.length > 100) return false;
+		if (!isRecord$3(day) || day.date !== dates[index] || !isCalendarNotePath(day.dailyNotePath) || dailyPaths.has(day.dailyNotePath.toLowerCase()) || !Array.isArray(day.notes) || day.notes.length > 100) return false;
 		dailyPaths.add(day.dailyNotePath.toLowerCase());
 		for (const note of day.notes) {
-			if (!isRecord$1(note) || !isCalendarNotePath(note.path) || !safeLabel(note.title, 200) || notePaths.has(note.path) || availablePaths && !availablePaths.has(note.path)) return false;
+			if (!isRecord$3(note) || !isCalendarNotePath(note.path) || !safeLabel$1(note.title, 200) || notePaths.has(note.path) || availablePaths && !availablePaths.has(note.path)) return false;
 			notePaths.add(note.path);
 			if (notePaths.size > 1e3) return false;
 		}
 	}
 	return true;
 }
-function safeLabel(value, limit) {
+function safeLabel$1(value, limit) {
 	return typeof value === "string" && value.trim().length > 0 && value.length <= limit && !UNSAFE_TEXT.test(value);
+}
+function isRecord$3(value) {
+	return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+// src/textSorter.ts
+var MAX_PLUGIN_TEXT_SORTER_SOURCE_BYTES = 1048576;
+var MAX_PLUGIN_TEXT_SORTER_CAPTURE_BYTES = 65536;
+var MAX_PLUGIN_TEXT_SORTER_BLURBS = 1e3;
+var MAX_PLUGIN_TEXT_SORTER_NOTES = 5e3;
+var MAX_PLUGIN_TEXT_SORTER_FOLDERS = 2e3;
+var MAX_PLUGIN_TEXT_SORTER_EXCERPT_BYTES = 4096;
+var MAX_PLUGIN_TEXT_SORTER_INDEX_BYTES = 2097152;
+var MAX_PLUGIN_TEXT_SORTER_CATEGORIES = 256;
+var MAX_PLUGIN_TEXT_SORTER_SUBCATEGORIES = 256;
+var MAX_PLUGIN_TEXT_SORTER_TERMS = 8;
+var UNSAFE_LABEL = /[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/u;
+var BLURB_ID = /^[a-z0-9][a-z0-9-]{0,63}$/;
+function isPluginTextSorterRegistration(value) {
+	return isRecord$2(value) && safeLabel(value.id, 160) && safeLabel(value.title, 160) && isCalendarNotePath(value.notePath);
+}
+function isPluginTextSorterRequest(value) {
+	if (!isRecord$2(value) || !textWithin(value.source, 1048576) || !Array.isArray(value.notes) || value.notes.length > 5e3 || !Array.isArray(value.folders) || value.folders.length > 2e3 || !value.folders.every((folder) => folder !== "" && isCalendarFolder(folder)) || !(value.edit === null || isPluginTextSorterEdit(value.edit))) return false;
+	let bytes = 0;
+	const paths = /* @__PURE__ */ new Set();
+	for (const note of value.notes) {
+		if (!isRecord$2(note) || !isCalendarNotePath(note.path) || paths.has(note.path) || !safeLabel(note.title, 200) || !textWithin(note.excerpt, 4096)) return false;
+		paths.add(note.path);
+		bytes += stringBytes$1(note.excerpt);
+	}
+	return bytes <= MAX_PLUGIN_TEXT_SORTER_INDEX_BYTES;
+}
+function isPluginTextSorterEdit(value) {
+	if (!isRecord$2(value)) return false;
+	switch (value.type) {
+		case "capture": return textWithin(value.text, 65536) && value.text.trim() !== "";
+		case "assign": return isBlurbId(value.blurbId) && optionalLabel(value.category) && optionalLabel(value.subcategory) && (value.category !== null || value.subcategory === null);
+		case "remove": return isBlurbId(value.blurbId);
+		case "arrange": return true;
+		default: return false;
+	}
+}
+/** Also checks the result against the request it answers. */
+function isPluginTextSorterResult(value, request) {
+	if (!isRecord$2(value) || !textWithin(value.source, 1048576) || !Array.isArray(value.blurbs) || value.blurbs.length > 1e3 || !Array.isArray(value.categories) || value.categories.length > 256 || !value.categories.every(isCategory) || !Array.isArray(value.notices) || value.notices.length > 16 || !value.notices.every((notice) => safeLabel(notice, 512)) || request?.edit === null && value.source !== request.source) return false;
+	const notes = request && new Set(request.notes.map((note) => note.path));
+	const folders = request && new Set(request.folders);
+	const ids = /* @__PURE__ */ new Set();
+	let bytes = 0;
+	for (const blurb of value.blurbs) {
+		if (!isBlurb(blurb) || ids.has(blurb.id)) return false;
+		ids.add(blurb.id);
+		bytes += stringBytes$1(blurb.text);
+		if (blurb.target && notes && folders) {
+			const folder = blurb.target.path.split("/").slice(0, -1).join("/");
+			if (blurb.target.create ? notes.has(blurb.target.path) || !folders.has(folder) : !notes.has(blurb.target.path)) return false;
+		}
+	}
+	return bytes <= MAX_PLUGIN_TEXT_SORTER_SOURCE_BYTES;
+}
+function isBlurb(value) {
+	return isRecord$2(value) && isBlurbId(value.id) && textWithin(value.text, 1048576) && optionalLabel(value.category) && optionalLabel(value.subcategory) && (value.category !== null || value.subcategory === null) && typeof value.assigned === "boolean" && Array.isArray(value.terms) && value.terms.length <= 8 && value.terms.every((term) => safeLabel(term, 80)) && (value.target === null || isRecord$2(value.target) && isCalendarNotePath(value.target.path) && typeof value.target.create === "boolean");
+}
+function isCategory(value) {
+	return isRecord$2(value) && safeLabel(value.name, 255) && Array.isArray(value.subcategories) && value.subcategories.length <= 256 && value.subcategories.every((name) => safeLabel(name, 1024));
+}
+function isBlurbId(value) {
+	return typeof value === "string" && BLURB_ID.test(value);
+}
+function optionalLabel(value) {
+	return value === null || safeLabel(value, 1024);
+}
+function safeLabel(value, maxLength) {
+	return typeof value === "string" && value.trim() !== "" && value.length <= maxLength && !UNSAFE_LABEL.test(value);
+}
+function textWithin(value, maxBytes) {
+	return typeof value === "string" && value.length <= maxBytes && stringBytes$1(value) <= maxBytes;
+}
+function stringBytes$1(value) {
+	return new TextEncoder().encode(value).byteLength;
+}
+function isRecord$2(value) {
+	return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+// src/noteGraph.ts
+var MAX_PLUGIN_NOTE_GRAPH_DOCUMENTS = 5e3;
+var MAX_PLUGIN_NOTE_GRAPH_SOURCE_BYTES = 262144;
+var MAX_PLUGIN_NOTE_GRAPH_INDEX_BYTES = 524288;
+var MAX_PLUGIN_NOTE_GRAPH_INDEX_DOCUMENTS = 256;
+var MAX_PLUGIN_NOTE_GRAPH_INDEX_REMOVALS = 512;
+var MAX_PLUGIN_NOTE_GRAPH_TOTAL_SOURCE_BYTES = 8388608;
+var MAX_PLUGIN_NOTE_GRAPH_TAGS_PER_DOCUMENT = 32;
+var MAX_PLUGIN_NOTE_GRAPH_NODES = 500;
+var MAX_PLUGIN_NOTE_GRAPH_EDGES = 2e3;
+var SAFE_TEXT = /^[^\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]*$/u;
+function isPluginNoteGraphRegistration(value) {
+	return isRecord$1(value) && safeSingleLine(value.id, 160) && safeSingleLine(value.title, 160);
+}
+function isPluginNoteGraphIndexRequest(value) {
+	if (!isRecord$1(value) || value.mode !== "replace" && value.mode !== "update" || !Array.isArray(value.documents) || value.documents.length > 256 || !Array.isArray(value.removedPaths) || value.removedPaths.length > 512 || !nonNegativeInteger(value.skippedCount) || typeof value.truncated !== "boolean") return false;
+	const documentPaths = /* @__PURE__ */ new Set();
+	let sourceBytes = 0;
+	for (const document of value.documents) {
+		if (!isPluginNoteGraphDocument(document) || documentPaths.has(document.path)) return false;
+		documentPaths.add(document.path);
+		sourceBytes += stringBytes(document.source);
+		if (sourceBytes > 524288) return false;
+	}
+	const removedPaths = /* @__PURE__ */ new Set();
+	for (const path of value.removedPaths) {
+		if (!safePath(path) || documentPaths.has(path) || removedPaths.has(path)) return false;
+		removedPaths.add(path);
+	}
+	return value.mode !== "replace" || removedPaths.size === 0;
+}
+function isPluginNoteGraphQuery(value) {
+	return isRecord$1(value) && (value.scope === "global" || value.scope === "local") && (value.activePath === null || safePath(value.activePath)) && (value.folder === null || safeFolder(value.folder)) && (value.tag === null || safeSingleLine(value.tag, 80)) && [
+		"all",
+		"only",
+		"connected"
+	].includes(String(value.orphanFilter)) && (value.depth === 1 || value.depth === 2 || value.depth === 3);
+}
+function isPluginNoteGraphModel(value) {
+	if (!isRecord$1(value) || !Array.isArray(value.nodes) || value.nodes.length > 500 || !Array.isArray(value.edges) || value.edges.length > 2e3 || !nonNegativeInteger(value.totalNotes) || !nonNegativeInteger(value.matchingNotes) || !nonNegativeInteger(value.totalEdges) || value.totalNotes < value.matchingNotes || value.matchingNotes < value.nodes.length || value.totalEdges < value.edges.length || !(value.activeNodeId === null || safeSingleLine(value.activeNodeId, 4096)) || typeof value.truncated !== "boolean" || !Array.isArray(value.notices) || value.notices.length > 16 || !value.notices.every((notice) => safeDisplayText(notice, 512))) return false;
+	const nodes = /* @__PURE__ */ new Map();
+	const paths = /* @__PURE__ */ new Set();
+	for (const node of value.nodes) {
+		if (!isPluginNoteGraphNode(node) || nodes.has(node.id) || paths.has(node.path)) return false;
+		nodes.set(node.id, node);
+		paths.add(node.path);
+	}
+	if (value.activeNodeId !== null && !nodes.has(value.activeNodeId)) return false;
+	const edges = /* @__PURE__ */ new Set();
+	for (const edge of value.edges) {
+		const source = isRecord$1(edge) && typeof edge.sourceId === "string" ? nodes.get(edge.sourceId) : void 0;
+		const target = isRecord$1(edge) && typeof edge.targetId === "string" ? nodes.get(edge.targetId) : void 0;
+		if (!isRecord$1(edge) || !safeSingleLine(edge.sourceId, 4096) || !safeSingleLine(edge.targetId, 4096) || edge.sourceId === edge.targetId || !source || !target || source.outgoing === 0 || target.incoming === 0) return false;
+		const key = `${edge.sourceId}\u0000${edge.targetId}`;
+		if (edges.has(key)) return false;
+		edges.add(key);
+	}
+	return true;
+}
+function isPluginNoteGraphDocument(value) {
+	if (!isRecord$1(value) || !safePath(value.path) || !safeSingleLine(value.title, 200) || typeof value.source !== "string" || stringBytes(value.source) > 262144 || !Array.isArray(value.tags) || value.tags.length > 32) return false;
+	const tags = /* @__PURE__ */ new Set();
+	for (const tag of value.tags) {
+		if (!safeSingleLine(tag, 80) || tags.has(tag)) return false;
+		tags.add(tag);
+	}
+	return true;
+}
+function isPluginNoteGraphNode(value) {
+	return isRecord$1(value) && safeSingleLine(value.id, 4096) && safePath(value.path) && safeSingleLine(value.title, 200) && Array.isArray(value.tags) && value.tags.length <= 32 && value.tags.every((tag) => safeSingleLine(tag, 80)) && new Set(value.tags).size === value.tags.length && nonNegativeInteger(value.incoming) && nonNegativeInteger(value.outgoing) && typeof value.orphan === "boolean" && value.orphan === (value.incoming === 0 && value.outgoing === 0) && (value.distance === null || nonNegativeInteger(value.distance) && value.distance <= 3);
+}
+function safePath(value) {
+	if (!safeDisplayText(value, 4096) || value.length === 0 || value.startsWith("/") || value.startsWith("\\") || value.includes("\\")) return false;
+	return !value.split("/").some((segment) => !segment || segment === "." || segment === "..");
+}
+function safeFolder(value) {
+	if (!safeDisplayText(value, 4096) || value.startsWith("/") || value.startsWith("\\") || value.includes("\\")) return false;
+	return value.length === 0 || !value.split("/").some((segment) => !segment || segment === "." || segment === "..");
+}
+function safeSingleLine(value, maxLength) {
+	return safeDisplayText(value, maxLength) && value.trim().length > 0 && !/[\r\n]/.test(value);
+}
+function safeDisplayText(value, maxLength) {
+	return typeof value === "string" && value.length <= maxLength && SAFE_TEXT.test(value);
+}
+function nonNegativeInteger(value) {
+	return Number.isSafeInteger(value) && Number(value) >= 0;
+}
+function stringBytes(value) {
+	return new TextEncoder().encode(value).byteLength;
 }
 function isRecord$1(value) {
 	return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -2311,4 +2392,4 @@ function parseToolDiagnostics(request) {
 	if (!isToolParseResultFor(request, result)) throw new Error("The tool returned invalid diagnostics.");
 	return result;
 }
-export { AUTHORING_COLORS, AUTHORING_FEATURES, CLOCKS_STOP_KEY, CLOCK_CONTENT_CAPABILITIES, CODE_FEATURES, CODE_FEATURE_METHODS, CODE_LANGUAGES, DEBUG_COMMANDS, EMOJI_MAX_ENTRIES, EMOJI_MAX_FAVORITES, EMOJI_MAX_RECENTS, MAX_AUTHORING_SOURCE_BYTES, MAX_CODE_LOGS, MAX_CODE_RESULTS, MAX_CODE_SOURCE_BYTES, MAX_NOTE_COMMENTS, MAX_PLUGIN_ALARMS, MAX_PLUGIN_CALENDAR_DAYS, MAX_PLUGIN_CALENDAR_DOCUMENTS, MAX_PLUGIN_CALENDAR_FRONTMATTER_BYTES, MAX_PLUGIN_CALENDAR_INPUT_BYTES, MAX_PLUGIN_CALENDAR_NOTES, MAX_PLUGIN_CALENDAR_NOTES_PER_DAY, MAX_PLUGIN_COUNTDOWNS, MAX_PLUGIN_COUNTDOWN_MS, MAX_PLUGIN_DIAGRAM_ACCESSIBLE_NAME, MAX_PLUGIN_DIAGRAM_ERROR_MESSAGE, MAX_PLUGIN_DIAGRAM_LANGUAGES, MAX_PLUGIN_DIAGRAM_LINE_BYTES, MAX_PLUGIN_DIAGRAM_SOURCE_BYTES, MAX_PLUGIN_DIAGRAM_SOURCE_LINES, MAX_PLUGIN_DIAGRAM_SVG_BYTES, MAX_PLUGIN_KANBAN_CARDS, MAX_PLUGIN_KANBAN_CARD_BODY_BYTES, MAX_PLUGIN_KANBAN_COLUMNS, MAX_PLUGIN_KANBAN_FILE_SUFFIXES, MAX_PLUGIN_KANBAN_LINKS_PER_CARD, MAX_PLUGIN_KANBAN_MODEL_BYTES, MAX_PLUGIN_KANBAN_SOURCE_BYTES, MAX_PLUGIN_KANBAN_TAGS_PER_CARD, MAX_PLUGIN_NOTE_GRAPH_DOCUMENTS, MAX_PLUGIN_NOTE_GRAPH_EDGES, MAX_PLUGIN_NOTE_GRAPH_INDEX_BYTES, MAX_PLUGIN_NOTE_GRAPH_INDEX_DOCUMENTS, MAX_PLUGIN_NOTE_GRAPH_INDEX_REMOVALS, MAX_PLUGIN_NOTE_GRAPH_NODES, MAX_PLUGIN_NOTE_GRAPH_SOURCE_BYTES, MAX_PLUGIN_NOTE_GRAPH_TAGS_PER_DOCUMENT, MAX_PLUGIN_NOTE_GRAPH_TOTAL_SOURCE_BYTES, MAX_PLUGIN_REMINDERS, MAX_PLUGIN_REMINDER_DELIVERY_ATTEMPTS, MAX_PLUGIN_REMINDER_DOCUMENT_BYTES, MAX_PLUGIN_REMINDER_ERROR_BYTES, MAX_PLUGIN_REMINDER_NOTIFICATION_BODY_BYTES, MAX_PLUGIN_REMINDER_NOTIFICATION_TITLE_BYTES, MAX_PLUGIN_REMINDER_RECURRENCE_INTERVAL, MAX_PLUGIN_REMINDER_TARGETS, MAX_PLUGIN_REMINDER_TITLE_BYTES, MAX_PLUGIN_STRUCTURED_VIEWER_EXTENSIONS, MAX_PLUGIN_STRUCTURED_VIEWER_MODEL_BYTES, MAX_PLUGIN_STRUCTURED_VIEWER_NODES, MAX_PLUGIN_STRUCTURED_VIEWER_SOURCE_BYTES, MAX_PLUGIN_TASK_LIST_DOCUMENTS, MAX_PLUGIN_TASK_LIST_HEADING_DEPTH, MAX_PLUGIN_TASK_LIST_INDEX_BYTES, MAX_PLUGIN_TASK_LIST_INDEX_DOCUMENTS, MAX_PLUGIN_TASK_LIST_INDEX_REMOVALS, MAX_PLUGIN_TASK_LIST_SOURCE_BYTES, MAX_PLUGIN_TASK_LIST_SOURCE_LINE_BYTES, MAX_PLUGIN_TASK_LIST_TAGS, MAX_PLUGIN_TASK_LIST_TAGS_PER_TASK, MAX_PLUGIN_TASK_LIST_TASKS, MAX_PLUGIN_TASK_LIST_TOTAL_SOURCE_BYTES, MAX_PRESENTATION_SLIDES, MAX_TIME_TRACKING_HISTORY, MAX_TIME_TRACKING_SEGMENTS, MAX_TIME_TRACKING_SESSIONS, MAX_TOOL_DIAGNOSTICS, MAX_TOOL_OUTPUT_BYTES, PLUGIN_API_VERSION, PLUGIN_CAPABILITIES, PLUGIN_CATEGORIES, PLUGIN_GUIDE_SECTIONS, PLUGIN_MANIFEST_SCHEMA_VERSION, PLUGIN_SOURCE_CONTROL_MAX_FILE_STATS, SENSITIVE_TOOL_FEATURES, TIME_TRACKING_STOP_KEY, TOOL_FORMATS, addRecurrence, assertValidPluginBundles, assertValidPluginCatalogEntry, assertValidPluginManifest, calendarDates, calendarDocumentBytes, checkPluginCompatibility, civilDateTimeAt, codeDocumentUri, codeLanguageForPath, commentAnchorMatches, detectPluginKanbanSourceFormat, emojiPickerMatchesManifest, emptyClockModel, exportTimeTrackingSessions, isCalendarDate, isCalendarFolder, isCalendarNotePath, isCodeJson, isCodeLocation, isCodePath, isCodePosition, isCodeRange, isEmojiSequence, isPluginAuthoringRegistration, isPluginAuthoringRequest, isPluginAuthoringResult, isPluginAuthoringResultFor, isPluginCalendarModel, isPluginCalendarRegistration, isPluginCalendarRequest, isPluginClockModel, isPluginClockRegistration, isPluginClockRequest, isPluginCodeRegistration, isPluginCodeRequest, isPluginCodeResult, isPluginCommentAnchor, isPluginDiagramRenderResult, isPluginDiagramRendererRegistration, isPluginEmojiPicker, isPluginEmojiPreferences, isPluginKanbanBoardModel, isPluginKanbanBoardRequest, isPluginKanbanEdit, isPluginKanbanEditRequest, isPluginKanbanEditResult, isPluginKanbanRegistration, isPluginNoteGraphIndexRequest, isPluginNoteGraphModel, isPluginNoteGraphQuery, isPluginNoteGraphRegistration, isPluginReminderModel, isPluginReminderMutationRequest, isPluginReminderQuery, isPluginReminderRecurrence, isPluginReminderRegistration, isPluginReminderTargetsModel, isPluginReminderTargetsRequest, isPluginSensitiveToolRegistration, isPluginStructuredViewModel, isPluginStructuredViewerRegistration, isPluginTaskListIndexRequest, isPluginTaskListModel, isPluginTaskListQuery, isPluginTaskListRegistration, isPluginTaskListToggleRequest, isPluginTaskListToggleResult, isPluginTimeTrackingClock, isPluginTimeTrackingModel, isPluginTimeTrackingRegistration, isPluginTimeTrackingRequest, isPluginTimeTrackingSession, isPluginTimeTrackingTarget, isReminderLocalDateTime, isReminderTimeZone, isTaskListDate, isToolParseRequest, isToolParseResult, isToolParseResultFor, isToolRegistration, nextRecurringSchedule, parsePluginManifest, parseToolDiagnostics, pendingClockDelivery, record, reorderedPresentationBody, resolveReminderSchedule, resolveWallClock, ringingClocks, textStyleDelimiter, timeTrackingSessionElapsed, timeTrackingTotals, truncateUtf8, validatePluginBundles, validatePluginCatalogEntry, validatePluginManifest, verifiedAuthoringEdit };
+export { AUTHORING_COLORS, AUTHORING_FEATURES, CLOCKS_STOP_KEY, CLOCK_CONTENT_CAPABILITIES, CODE_FEATURES, CODE_FEATURE_METHODS, CODE_LANGUAGES, DEBUG_COMMANDS, EMOJI_MAX_ENTRIES, EMOJI_MAX_FAVORITES, EMOJI_MAX_RECENTS, MAX_AUTHORING_SOURCE_BYTES, MAX_CODE_LOGS, MAX_CODE_RESULTS, MAX_CODE_SOURCE_BYTES, MAX_NOTE_COMMENTS, MAX_PLUGIN_ALARMS, MAX_PLUGIN_CALENDAR_DAYS, MAX_PLUGIN_CALENDAR_DOCUMENTS, MAX_PLUGIN_CALENDAR_FRONTMATTER_BYTES, MAX_PLUGIN_CALENDAR_INPUT_BYTES, MAX_PLUGIN_CALENDAR_NOTES, MAX_PLUGIN_CALENDAR_NOTES_PER_DAY, MAX_PLUGIN_COUNTDOWNS, MAX_PLUGIN_COUNTDOWN_MS, MAX_PLUGIN_DIAGRAM_ACCESSIBLE_NAME, MAX_PLUGIN_DIAGRAM_ERROR_MESSAGE, MAX_PLUGIN_DIAGRAM_LANGUAGES, MAX_PLUGIN_DIAGRAM_LINE_BYTES, MAX_PLUGIN_DIAGRAM_SOURCE_BYTES, MAX_PLUGIN_DIAGRAM_SOURCE_LINES, MAX_PLUGIN_DIAGRAM_SVG_BYTES, MAX_PLUGIN_KANBAN_CARDS, MAX_PLUGIN_KANBAN_CARD_BODY_BYTES, MAX_PLUGIN_KANBAN_COLUMNS, MAX_PLUGIN_KANBAN_FILE_SUFFIXES, MAX_PLUGIN_KANBAN_LINKS_PER_CARD, MAX_PLUGIN_KANBAN_MODEL_BYTES, MAX_PLUGIN_KANBAN_SOURCE_BYTES, MAX_PLUGIN_KANBAN_TAGS_PER_CARD, MAX_PLUGIN_NOTE_GRAPH_DOCUMENTS, MAX_PLUGIN_NOTE_GRAPH_EDGES, MAX_PLUGIN_NOTE_GRAPH_INDEX_BYTES, MAX_PLUGIN_NOTE_GRAPH_INDEX_DOCUMENTS, MAX_PLUGIN_NOTE_GRAPH_INDEX_REMOVALS, MAX_PLUGIN_NOTE_GRAPH_NODES, MAX_PLUGIN_NOTE_GRAPH_SOURCE_BYTES, MAX_PLUGIN_NOTE_GRAPH_TAGS_PER_DOCUMENT, MAX_PLUGIN_NOTE_GRAPH_TOTAL_SOURCE_BYTES, MAX_PLUGIN_REMINDERS, MAX_PLUGIN_REMINDER_DELIVERY_ATTEMPTS, MAX_PLUGIN_REMINDER_DOCUMENT_BYTES, MAX_PLUGIN_REMINDER_ERROR_BYTES, MAX_PLUGIN_REMINDER_NOTIFICATION_BODY_BYTES, MAX_PLUGIN_REMINDER_NOTIFICATION_TITLE_BYTES, MAX_PLUGIN_REMINDER_RECURRENCE_INTERVAL, MAX_PLUGIN_REMINDER_TARGETS, MAX_PLUGIN_REMINDER_TITLE_BYTES, MAX_PLUGIN_STRUCTURED_VIEWER_EXTENSIONS, MAX_PLUGIN_STRUCTURED_VIEWER_MODEL_BYTES, MAX_PLUGIN_STRUCTURED_VIEWER_NODES, MAX_PLUGIN_STRUCTURED_VIEWER_SOURCE_BYTES, MAX_PLUGIN_TASK_LIST_DOCUMENTS, MAX_PLUGIN_TASK_LIST_HEADING_DEPTH, MAX_PLUGIN_TASK_LIST_INDEX_BYTES, MAX_PLUGIN_TASK_LIST_INDEX_DOCUMENTS, MAX_PLUGIN_TASK_LIST_INDEX_REMOVALS, MAX_PLUGIN_TASK_LIST_SOURCE_BYTES, MAX_PLUGIN_TASK_LIST_SOURCE_LINE_BYTES, MAX_PLUGIN_TASK_LIST_TAGS, MAX_PLUGIN_TASK_LIST_TAGS_PER_TASK, MAX_PLUGIN_TASK_LIST_TASKS, MAX_PLUGIN_TASK_LIST_TOTAL_SOURCE_BYTES, MAX_PLUGIN_TEXT_SORTER_BLURBS, MAX_PLUGIN_TEXT_SORTER_CAPTURE_BYTES, MAX_PLUGIN_TEXT_SORTER_CATEGORIES, MAX_PLUGIN_TEXT_SORTER_EXCERPT_BYTES, MAX_PLUGIN_TEXT_SORTER_FOLDERS, MAX_PLUGIN_TEXT_SORTER_INDEX_BYTES, MAX_PLUGIN_TEXT_SORTER_NOTES, MAX_PLUGIN_TEXT_SORTER_SOURCE_BYTES, MAX_PLUGIN_TEXT_SORTER_SUBCATEGORIES, MAX_PLUGIN_TEXT_SORTER_TERMS, MAX_PRESENTATION_SLIDES, MAX_TIME_TRACKING_HISTORY, MAX_TIME_TRACKING_SEGMENTS, MAX_TIME_TRACKING_SESSIONS, MAX_TOOL_DIAGNOSTICS, MAX_TOOL_OUTPUT_BYTES, PLUGIN_API_VERSION, PLUGIN_CAPABILITIES, PLUGIN_CATEGORIES, PLUGIN_GUIDE_SECTIONS, PLUGIN_MANIFEST_SCHEMA_VERSION, PLUGIN_SOURCE_CONTROL_MAX_FILE_STATS, SENSITIVE_TOOL_FEATURES, TIME_TRACKING_STOP_KEY, TOOL_FORMATS, addRecurrence, assertValidPluginBundles, assertValidPluginCatalogEntry, assertValidPluginManifest, calendarDates, calendarDocumentBytes, checkPluginCompatibility, civilDateTimeAt, codeDocumentUri, codeLanguageForPath, commentAnchorMatches, detectPluginKanbanSourceFormat, emojiPickerMatchesManifest, emptyClockModel, exportTimeTrackingSessions, isCalendarDate, isCalendarFolder, isCalendarNotePath, isCodeJson, isCodeLocation, isCodePath, isCodePosition, isCodeRange, isEmojiSequence, isPluginAuthoringRegistration, isPluginAuthoringRequest, isPluginAuthoringResult, isPluginAuthoringResultFor, isPluginCalendarModel, isPluginCalendarRegistration, isPluginCalendarRequest, isPluginClockModel, isPluginClockRegistration, isPluginClockRequest, isPluginCodeRegistration, isPluginCodeRequest, isPluginCodeResult, isPluginCommentAnchor, isPluginDiagramRenderResult, isPluginDiagramRendererRegistration, isPluginEmojiPicker, isPluginEmojiPreferences, isPluginKanbanBoardModel, isPluginKanbanBoardRequest, isPluginKanbanEdit, isPluginKanbanEditRequest, isPluginKanbanEditResult, isPluginKanbanRegistration, isPluginNoteGraphIndexRequest, isPluginNoteGraphModel, isPluginNoteGraphQuery, isPluginNoteGraphRegistration, isPluginReminderModel, isPluginReminderMutationRequest, isPluginReminderQuery, isPluginReminderRecurrence, isPluginReminderRegistration, isPluginReminderTargetsModel, isPluginReminderTargetsRequest, isPluginSensitiveToolRegistration, isPluginStructuredViewModel, isPluginStructuredViewerRegistration, isPluginTaskListIndexRequest, isPluginTaskListModel, isPluginTaskListQuery, isPluginTaskListRegistration, isPluginTaskListToggleRequest, isPluginTaskListToggleResult, isPluginTextSorterEdit, isPluginTextSorterRegistration, isPluginTextSorterRequest, isPluginTextSorterResult, isPluginTimeTrackingClock, isPluginTimeTrackingModel, isPluginTimeTrackingRegistration, isPluginTimeTrackingRequest, isPluginTimeTrackingSession, isPluginTimeTrackingTarget, isReminderLocalDateTime, isReminderTimeZone, isTaskListDate, isToolParseRequest, isToolParseResult, isToolParseResultFor, isToolRegistration, nextRecurringSchedule, parsePluginManifest, parseToolDiagnostics, pendingClockDelivery, record, reorderedPresentationBody, resolveReminderSchedule, resolveWallClock, ringingClocks, textStyleDelimiter, timeTrackingSessionElapsed, timeTrackingTotals, truncateUtf8, validatePluginBundles, validatePluginCatalogEntry, validatePluginManifest, verifiedAuthoringEdit };

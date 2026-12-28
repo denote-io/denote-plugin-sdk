@@ -4,7 +4,7 @@ export declare const MAX_PLUGIN_COUNTDOWNS = 32;
 export declare const MAX_PLUGIN_ALARMS = 32;
 export declare const MAX_PLUGIN_COUNTDOWN_MS: number;
 export declare const CLOCKS_STOP_KEY = "host.clocks-stop.v1";
-export declare const CLOCK_CONTENT_CAPABILITIES: readonly ["structured-viewer", "kanban-board", "task-list", "note-graph", "calendar", "diagram-renderer", "code-intelligence", "text-styling", "note-comments", "presentation", "tooling", "terminal"];
+export declare const CLOCK_CONTENT_CAPABILITIES: readonly ["structured-viewer", "kanban-board", "task-list", "text-sorter", "note-graph", "calendar", "diagram-renderer", "code-intelligence", "text-styling", "note-comments", "presentation", "tooling", "terminal"];
 export type PluginClockMode = "timer" | "countdowns" | "alarm" | "notes";
 export type PluginClockKind = "countdown" | "alarm";
 export interface PluginClockDelivery {
