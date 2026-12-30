@@ -50,8 +50,9 @@ Run these from a plugin repository. The scaffold exposes them as npm scripts.
 | `denote-plugin dev [--once]` | Rebuild `.plugin-dev/<plugin-id>.tgz` on every change. Load it in Denote Development from **Settings → Plugins → Load local plugin archive**. |
 | `denote-plugin create <dir> <plugin-id> <name> [category]` | Scaffold a new plugin repository. |
 
-The build, check, and pack commands need `vite`, `acorn`, `tar`, and `pako` as
-development dependencies. The scaffold pins them.
+The build, check, and pack commands need `vite`, `acorn`, and `pako` as
+development dependencies. The scaffold pins them. The SDK writes and checks
+the tar archive itself, so plugins do not need `tar`.
 
 ### Reproducible archives
 
@@ -59,6 +60,7 @@ The same source and dependency graph always produce the same archive bytes:
 
 - The archive contains only the declared entrypoints, legal files, guide, icon,
   `plugin.json`, and `package.json`, with fixed modes and no timestamps.
+- Archived paths must be ASCII and shorter than 100 characters.
 - Text files use LF line endings regardless of checkout settings.
 - Compression uses `pako` 3.0.3 with its legacy hash mode, fixed gzip
   parameters, and a portable OS byte, not the platform's native zlib.
