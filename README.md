@@ -50,8 +50,9 @@ Run these from a plugin repository. The scaffold exposes them as npm scripts.
 | `denote-plugin dev [--once]` | Rebuild `.plugin-dev/<plugin-id>.tgz` on every change. Load it in Denote Development from **Settings → Plugins → Load local plugin archive**. |
 | `denote-plugin create <dir> <plugin-id> <name> [category]` | Scaffold a new plugin repository. |
 
-The build, check, and pack commands need `vite`, `acorn`, `tar`, and `pako` as
-development dependencies. The scaffold pins them.
+The build, check, and pack commands need `vite`, `acorn`, and `pako` as
+development dependencies. The scaffold pins them. `tar` comes with the SDK, so
+plugins do not declare it.
 
 ### Reproducible archives
 
